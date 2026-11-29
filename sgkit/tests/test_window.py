@@ -281,6 +281,84 @@ def test_window_by_position__invalid_arguments():
         )
 
 
+@pytest.mark.parametrize(
+    "n_contig, variant_contig, variant_position, window_contigs_exp, window_starts_exp, window_stops_exp",
+    [
+        # empty middle contig
+        (
+            3,
+            [0, 0, 2, 2],
+            [1, 6, 2, 12],
+            [0, 0, 2, 2, 2],
+            [0, 1, 2, 3, 3],
+            [1, 2, 3, 3, 4],
+        ),
+        # empty first contig
+        (
+            2,
+            [1, 1],
+            [1, 6],
+            [1, 1],
+            [0, 1],
+            [1, 2],
+        ),
+        # empty last contig
+        (
+            2,
+            [0, 0],
+            [1, 6],
+            [0, 0],
+            [0, 1],
+            [1, 2],
+        ),
+        # all contigs empty
+        (
+            2,
+            [],
+            [],
+            [],
+            [],
+            [],
+        ),
+    ],
+)
+def test_window_by_position__empty_contig(
+    n_contig,
+    variant_contig,
+    variant_position,
+    window_contigs_exp,
+    window_starts_exp,
+    window_stops_exp,
+):
+    ds = simulate_genotype_call_dataset(
+        n_variant=max(len(variant_contig), n_contig),
+        n_sample=3,
+        n_contig=n_contig,
+        seed=0,
+    ).isel(variants=slice(0, len(variant_contig)))
+    ds["variant_contig"] = (["variants"], np.array(variant_contig, dtype=np.int64))
+    ds["variant_position"] = (["variants"], np.array(variant_position, dtype=np.int64))
+    ds_w = window_by_position(ds, size=5, offset=1)
+    assert has_windows(ds_w)
+    assert ds_w[window_contig].dtype == np.int64
+    assert ds_w[window_start].dtype == np.int64
+    assert ds_w[window_stop].dtype == np.int64
+    np.testing.assert_equal(ds_w[window_contig].values, window_contigs_exp)
+    np.testing.assert_equal(ds_w[window_start].values, window_starts_exp)
+    np.testing.assert_equal(ds_w[window_stop].values, window_stops_exp)
+
+
+def test_window_by_position__empty_contig_with_window_start_position():
+    ds = simulate_genotype_call_dataset(n_variant=4, n_sample=3, n_contig=3, seed=0)
+    ds["variant_contig"] = (["variants"], np.array([0, 0, 2, 2], dtype=np.int64))
+    ds["variant_position"] = (["variants"], np.array([1, 6, 2, 12], dtype=np.int64))
+    ds_w = window_by_position(ds, size=5, window_start_position="variant_position")
+    assert has_windows(ds_w)
+    np.testing.assert_equal(ds_w[window_contig].values, [0, 0, 2, 2])
+    np.testing.assert_equal(ds_w[window_start].values, [0, 1, 2, 3])
+    np.testing.assert_equal(ds_w[window_stop].values, [1, 2, 3, 4])
+
+
 def test_window_by_interval():
     #  0 0 0 0 0 0 0 0 0 0 0 0  (contigs)
     #
