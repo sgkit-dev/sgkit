@@ -177,9 +177,11 @@ to :py:func:`save_dataset` with ``mode="a"`` to add it to the existing store:
     counts = sg.count_variant_alleles(ds, merge=False).assign_attrs(ds.attrs)
     sg.save_dataset(counts, "ds.zarr", mode="a")
 
-Include only the variables you intend to write. Append mode can also overwrite
-variables with the same names, and ``assign_attrs(ds.attrs)`` retains the
-existing dataset attributes.
+If you create the new variable inside a larger dataset, select it with
+``ds[["new_variable"]]`` before saving. Append mode can also overwrite variables
+with the same names. If the replacement depends on values loaded lazily from
+the variable being overwritten, call ``.compute()`` on the replacement before
+saving. Use ``assign_attrs(ds.attrs)`` to retain the existing dataset attributes.
 
 Load a dataset from Zarr?
 -------------------------
