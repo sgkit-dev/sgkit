@@ -19,6 +19,12 @@ def save_dataset(
     This function is a thin wrapper around :meth:`xarray.Dataset.to_zarr`
     that uses sensible defaults and makes it easier to use in a pipeline.
 
+    By default a save without an append dimension or region refuses to overwrite
+    an existing store. To replace the entire store, use
+    ``save_dataset(ds, "ds.zarr", mode="w")``. This removes variables in the store
+    that are absent from ``ds``. If ``ds`` is lazily loaded from the destination,
+    finish reading it into memory or choose a different destination before saving.
+
     Parameters
     ----------
     ds
