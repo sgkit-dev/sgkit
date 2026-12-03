@@ -165,6 +165,22 @@ Call :py:func:`save_dataset`:
    Zarr datasets must have equal-sized chunks (except for the final chunk, which may be smaller),
    so you may have to `rechunk the dataset <http://xarray.pydata.org/en/stable/generated/xarray.DataArray.chunk.html>`_ first.
 
+Add a variable to an existing Zarr dataset?
+-------------------------------------------
+
+Load the existing dataset and compute only the new variable. Pass that variable
+to :py:func:`save_dataset` with ``mode="a"`` to add it to the existing store:
+
+.. code-block:: python
+
+    ds = sg.load_dataset("ds.zarr")
+    counts = sg.count_variant_alleles(ds, merge=False).assign_attrs(ds.attrs)
+    sg.save_dataset(counts, "ds.zarr", mode="a")
+
+Include only the variables you intend to write. Append mode can also overwrite
+variables with the same names, and ``assign_attrs(ds.attrs)`` retains the
+existing dataset attributes.
+
 Load a dataset from Zarr?
 -------------------------
 
