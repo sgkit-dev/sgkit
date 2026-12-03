@@ -10,5 +10,5 @@ NDArray = Any
 PathType = Union[str, Path]
 RandomStateType = Union[np.random.RandomState, da.random.RandomState, int]
 
-ChunkDim = Union[str, int, Tuple[int, ...], None]
-ChunkType = Union[ChunkDim, Mapping[Hashable, ChunkDim]]
+_ChunkDim = Union[str, int, Tuple[int, ...], None]
+ChunkType = Union[_ChunkDim, Tuple[Tuple[int, ...], ...], Mapping[Hashable, _ChunkDim]]

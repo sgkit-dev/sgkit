@@ -1,4 +1,5 @@
 import numcodecs
+import numpy as np
 import pytest
 import xarray as xr
 import zarr
@@ -146,3 +147,13 @@ def test_save_auto_rechunk(chunks):
     ds_loaded = load_dataset(store2)
     assert_identical(ds, ds_loaded)
     assert ds_loaded.chunks == ds.chunks
+
+
+def test_load_dataset_preserves_xarray_chunk_defaults(tmp_path):
+    store = str(tmp_path / "chunks.zarr")
+    dataset = xr.Dataset({"values": ("variants", np.arange(32))}).chunk({"variants": 4})
+    save_dataset(dataset, store)
+
+    assert load_dataset(store).chunks == xr.open_zarr(store, concat_characters=False).chunks
+    assert load_dataset(store, chunks=None).chunks == {}
+    assert load_dataset(store, chunks={"variants": 8}).chunks["variants"] == (8, 8, 8, 8)
