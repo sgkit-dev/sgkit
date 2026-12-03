@@ -83,8 +83,11 @@ Bug fixes
   matches the computed result, and correlation distances are no longer
   slightly negative.
 
-.. Documentation
-.. ~~~~~~~~~~~~~
+Documentation
+~~~~~~~~~~~~~
+
+- Explain how the ``mode`` argument controls whether ``save_dataset``
+  replaces an existing Zarr store.
 
 .. _changelog.0.10.0:
 
