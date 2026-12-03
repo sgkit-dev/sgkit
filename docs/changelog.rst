@@ -83,8 +83,11 @@ Bug fixes
   matches the computed result, and correlation distances are no longer
   slightly negative.
 
-.. Documentation
-.. ~~~~~~~~~~~~~
+Documentation
+~~~~~~~~~~~~~
+
+- Add chunk-specification type annotations to dataset I/O while preserving
+  the existing behavior when ``chunks`` is omitted.
 
 .. _changelog.0.10.0:
 
