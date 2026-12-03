@@ -5,6 +5,8 @@ import xarray as xr
 from xarray import Dataset
 from zarr.storage import StoreLike
 
+from sgkit.typing import ChunkType
+
 
 def save_dataset(
     ds: Dataset,
@@ -86,6 +88,8 @@ def save_dataset(
 def load_dataset(
     store: StoreLike,
     storage_options: Optional[Dict[str, str]] = None,
+    *,
+    chunks: ChunkType = "auto",
     **kwargs: Any,
 ) -> Dataset:
     """Load a dataset from Zarr storage.
@@ -99,6 +103,8 @@ def load_dataset(
         Zarr store or path to directory in file system to load from.
     storage_options:
         Any additional parameters for the storage backend (see ``fsspec.open``).
+    chunks
+        Chunk specification passed unchanged to :func:`xarray.open_zarr`.
     kwargs
         Additional arguments to pass to :func:`xarray.open_zarr`.
 
@@ -108,7 +114,9 @@ def load_dataset(
     Dataset
         The dataset loaded from the Zarr store or file system.
     """
-    ds: Dataset = xr.open_zarr(store, storage_options=storage_options, concat_characters=False, **kwargs)  # type: ignore[no-untyped-call]
+    ds: Dataset = xr.open_zarr(  # type: ignore[no-untyped-call]
+        store, storage_options=storage_options, chunks=chunks, concat_characters=False, **kwargs
+    )
     for v in ds:
         # Workaround for https://github.com/pydata/xarray/issues/4386
         if v.endswith("_mask"):  # type: ignore

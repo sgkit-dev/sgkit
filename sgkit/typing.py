@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Any, Union
+from typing import Any, Hashable, Mapping, Tuple, Union
 
 import dask.array as da
 import numpy as np
@@ -9,3 +9,6 @@ DType = Any
 NDArray = Any
 PathType = Union[str, Path]
 RandomStateType = Union[np.random.RandomState, da.random.RandomState, int]
+
+ChunkDim = Union[str, int, Tuple[int, ...], None]
+ChunkType = Union[ChunkDim, Mapping[Hashable, ChunkDim]]
