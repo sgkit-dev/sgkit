@@ -83,8 +83,11 @@ Bug fixes
   matches the computed result, and correlation distances are no longer
   slightly negative.
 
-.. Documentation
-.. ~~~~~~~~~~~~~
+Documentation
+~~~~~~~~~~~~~
+
+- Document adding derived variables to an existing Zarr dataset and safely
+  replacing an existing variable after materializing its data.
 
 .. _changelog.0.10.0:
 
